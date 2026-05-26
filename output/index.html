@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>Zepto – AOV Prototype</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#ddd6f3;display:flex;justify-content:center;}
+#root{width:100%;max-width:420px;height:100vh;position:relative;background:#EDE7FF;overflow:hidden;}
+
+:root{
+  --purple:#5B0EC5;--pm:#7C3AED;--pbg:#EDE7FF;
+  --pink:#E91E8C;--pk2:#C2185B;
+  --green:#16A34A;--amber:#F59E0B;
+  --card:#fff;--text:#111827;--muted:#6B7280;--border:#E5DEFF;
+  --sh:0 2px 12px rgba(91,14,197,.10);--shl:0 8px 32px rgba(91,14,197,.18);
+}
+
+/* ── BASE ── */
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.screen::-webkit-scrollbar{display:none;}
+.pb80{padding-bottom:80px;}
+
+/* ── STATUS ── */
+.sb{background:var(--pbg);padding:10px 16px 0;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--pbg);padding:8px 16px 10px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:60;}
+.bolt{color:var(--purple);font-size:22px;line-height:1;}
+.dmins{font-size:23px;font-weight:900;color:var(--text);letter-spacing:-.5px;}
+.drow{display:flex;align-items:center;gap:6px;}
+.arow{font-size:12px;color:var(--muted);margin-top:1px;display:flex;align-items:center;gap:3px;}
+.avi{width:36px;height:36px;border-radius:50%;background:var(--card);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;box-shadow:var(--sh);}
+
+/* ── STORE TABS ── */
+.stabs{display:flex;gap:8px;padding:0 16px 10px;overflow-x:auto;background:var(--pbg);}
+.stabs::-webkit-scrollbar{display:none;}
+.stab{white-space:nowrap;padding:7px 16px;border-radius:24px;font-size:13px;font-weight:700;border:1.5px solid var(--border);background:var(--card);cursor:default;color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.06);flex-shrink:0;}
+
+/* ── SEARCH ── */
+.swrap{padding:0 16px 10px;background:var(--pbg);}
+.srow{display:flex;gap:8px;align-items:stretch;}
+.sbox{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:10px 14px;box-shadow:0 2px 8px rgba(0,0,0,.08);border:1.5px solid var(--border);}
+.sicon{font-size:15px;color:#9CA3AF;}
+.sph{font-size:14px;color:#9CA3AF;}
+.icpill{background:#FFF3E0;border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#E65100;line-height:1.3;border:1.5px solid #FFCCBC;min-width:74px;text-align:center;}
+
+/* ── CAT CHIPS ── */
+.cstrip{display:flex;padding:0 16px;overflow-x:auto;background:var(--pbg);border-bottom:1px solid var(--border);}
+.cstrip::-webkit-scrollbar{display:none;}
+.cchip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 14px 0;cursor:default;position:relative;white-space:nowrap;}
+.cchip.on::after{content:'';position:absolute;bottom:0;left:14px;right:14px;height:2.5px;background:var(--purple);border-radius:2px;}
+.ce{font-size:22px;}
+.cl{font-size:11px;font-weight:600;color:var(--muted);padding-bottom:8px;}
+.cchip.on .cl{color:var(--text);font-weight:700;}
+
+/* ── PROMO ── */
+.psec{padding:12px 16px;background:var(--pbg);}
+.prow{display:flex;gap:10px;margin-bottom:10px;}
+.pcard{flex:1;background:var(--card);border-radius:14px;padding:12px;display:flex;align-items:center;gap:8px;box-shadow:var(--sh);border:1px solid var(--border);}
+.pzbag{width:42px;height:42px;background:var(--purple);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:20px;}
+.plabel{font-size:13px;font-weight:900;color:var(--text);}
+.psub{font-size:10px;color:var(--muted);}
+.plight{width:42px;height:42px;background:#F0F9FF;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.frow{display:flex;gap:10px;flex-wrap:wrap;}
+.ftag{font-size:11px;color:var(--green);font-weight:600;display:flex;align-items:center;gap:3px;}
+
+/* ── RECIPE BASKET STRIP ── */
+.bwrap{background:linear-gradient(160deg,#FFF7ED,#FEF3C7 60%,#FFFBEB);padding:14px 0;}
+.bhdr{padding:0 16px 10px;}
+.btitle{font-size:18px;font-weight:900;color:#92400E;}
+.bsub{font-size:12px;color:#B45309;margin-top:2px;}
+
+/* category filter in basket */
+.bcats{display:flex;gap:8px;padding:0 16px 12px;overflow-x:auto;}
+.bcats::-webkit-scrollbar{display:none;}
+.bcat{white-space:nowrap;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;border:1.5px solid #D97706;background:#fff;color:#D97706;cursor:pointer;transition:all .15s;flex-shrink:0;}
+.bcat.on{background:#D97706;color:#fff;}
+
+.bscroll{display:flex;gap:10px;padding:0 16px;overflow-x:auto;}
+.bscroll::-webkit-scrollbar{display:none;}
+
+/* compact basket card */
+.bcard{width:128px;flex-shrink:0;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.10);cursor:pointer;transition:transform .18s;border:2px solid transparent;}
+.bcard:active{transform:scale(.96);}
+.bcard.done{border-color:var(--green);}
+.bimg{height:78px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.bdish{font-size:42px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.28));z-index:1;}
+.bcheck{position:absolute;top:6px;right:6px;background:var(--green);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;z-index:2;}
+.bbody{padding:7px 9px 9px;}
+.bname{font-size:12px;font-weight:800;color:var(--text);margin-bottom:1px;line-height:1.2;}
+.bcat-tag{font-size:10px;color:var(--muted);margin-bottom:5px;}
+.bfoot{display:flex;align-items:center;justify-content:space-between;}
+.bprice{font-size:12px;font-weight:800;color:var(--green);}
+.bbtn{background:var(--purple);color:#fff;border:none;border-radius:7px;padding:4px 8px;font-size:10px;font-weight:800;cursor:pointer;}
+
+/* ── BASKET MODAL ── */
+.movl{position:absolute;inset:0;z-index:200;display:flex;flex-direction:column;justify-content:flex-end;}
+.mbdp{position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+@keyframes shUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.msheet{position:relative;z-index:1;background:#F8F9FA;border-radius:24px 24px 0 0;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;animation:shUp .36s cubic-bezier(.32,.72,0,1) both;}
+.mhdl{width:40px;height:4px;background:#D1D5DB;border-radius:2px;margin:12px auto 0;}
+
+/* hero */
+.mhero{flex-shrink:0;padding:14px 16px 14px;display:flex;align-items:center;gap:14px;position:relative;}
+.mhero-close{position:absolute;top:10px;right:14px;background:rgba(255,255,255,.22);border:none;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;cursor:pointer;font-weight:700;}
+.mhero-emoji{font-size:52px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.28));}
+.mhero-cat{font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.72);margin-bottom:4px;}
+.mhero-name{font-size:20px;font-weight:900;color:#fff;line-height:1.1;}
+.mhero-meta{font-size:12px;color:rgba(255,255,255,.8);margin-top:4px;}
+
+/* ingredient list */
+.mbody{flex:1;overflow-y:auto;padding:10px 12px 0;}
+.mbody::-webkit-scrollbar{display:none;}
+.icard{background:#fff;border-radius:14px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.06);}
+.icard-top{display:flex;align-items:center;padding:10px 12px 8px;gap:10px;}
+.icard-emoji{font-size:28px;min-width:34px;text-align:center;}
+.icard-name{font-size:14px;font-weight:700;color:var(--text);flex:1;}
+.icard-del{width:28px;height:28px;border-radius:8px;background:#FEF2F2;border:none;color:#EF4444;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
+.icard-bot{display:flex;align-items:center;gap:8px;padding:0 12px 10px;}
+
+/* brand button */
+.brand-btn{display:flex;align-items:center;gap:5px;background:#F3F0FF;border:1.5px solid #C4B5FD;border-radius:20px;padding:4px 10px;cursor:pointer;font-size:11px;font-weight:700;color:var(--purple);white-space:nowrap;}
+.brand-btn-arrow{font-size:9px;color:var(--pm);}
+
+/* size select */
+.size-sel{font-size:11px;color:var(--muted);background:#F9FAFB;border:1px solid var(--border);border-radius:8px;padding:4px 8px;cursor:pointer;outline:none;flex-shrink:0;}
+
+/* qty pill */
+.qpill{display:flex;align-items:center;background:#F3F4F6;border-radius:10px;overflow:hidden;margin-left:auto;}
+.qpbtn{width:30px;height:30px;background:none;border:none;color:var(--purple);font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.qpnum{font-size:14px;font-weight:800;min-width:24px;text-align:center;color:var(--text);}
+.icard-price{font-size:13px;font-weight:800;color:var(--text);margin-left:6px;}
+
+/* modal footer */
+.mftr{flex-shrink:0;padding:12px 16px 24px;background:#fff;border-top:1px solid #F3F4F6;}
+.mftr-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.mftr-lbl{font-size:13px;color:var(--muted);}
+.mftr-note{font-size:11px;color:#9CA3AF;margin-top:1px;}
+.mftr-amt{font-size:24px;font-weight:900;color:var(--green);}
+.mcta{display:block;width:100%;background:linear-gradient(135deg,#E91E8C,#C2185B);color:#fff;border:none;border-radius:16px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;text-align:center;box-shadow:0 4px 16px rgba(233,30,140,.35);margin-bottom:10px;}
+.mexplore{display:block;text-align:center;font-size:13px;color:var(--purple);font-weight:700;cursor:pointer;padding:4px;}
+
+/* ── BRAND PICKER SHEET ── */
+@keyframes bpUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.bpovl{position:absolute;inset:0;z-index:300;display:flex;flex-direction:column;justify-content:flex-end;}
+.bpbdp{position:absolute;inset:0;background:rgba(0,0,0,.4);}
+.bpsheet{position:relative;z-index:1;background:#fff;border-radius:20px 20px 0 0;padding:0 0 28px;animation:bpUp .28s cubic-bezier(.32,.72,0,1) both;}
+.bphdl{width:36px;height:4px;background:#E5E7EB;border-radius:2px;margin:12px auto 0;}
+.bptitle{font-size:15px;font-weight:800;color:var(--text);padding:12px 18px 8px;}
+.bpsub{font-size:12px;color:var(--muted);padding:0 18px 12px;border-bottom:1px solid #F3F4F6;}
+.bplist{padding:8px 0;}
+.bpopt{display:flex;align-items:center;gap:14px;padding:12px 18px;cursor:pointer;transition:background .12s;}
+.bpopt:active{background:#F9FAFB;}
+.bpradio{width:20px;height:20px;border-radius:50%;border:2px solid #D1D5DB;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.bpradio.sel{border-color:var(--purple);background:var(--purple);}
+.bpradio.sel::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff;}
+.bpopt-name{font-size:14px;font-weight:600;color:var(--text);flex:1;}
+.bpopt-check{font-size:16px;color:var(--purple);}
+
+/* ── NOTIFICATION PANEL ── */
+@keyframes npDown{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+.npanel{position:absolute;inset:0;z-index:300;background:var(--pbg);overflow-y:auto;animation:npDown .32s cubic-bezier(.32,.72,0,1) both;}
+.npanel::-webkit-scrollbar{display:none;}
+.nphdr{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 16px 12px;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1;}
+.nptitle{font-size:16px;font-weight:800;color:var(--text);}
+.npsub{font-size:12px;color:#9CA3AF;margin-top:2px;}
+.npclose{background:none;border:none;font-size:24px;color:var(--muted);cursor:pointer;line-height:1;}
+.nplist{padding:12px 16px 32px;}
+.nplabel{font-size:11px;font-weight:700;color:#9CA3AF;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+.ncard{background:#1F2937;border-radius:18px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;}
+.napp-icon{width:40px;height:40px;background:linear-gradient(135deg,#7C3AED,#5B0EC5);border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:18px;font-style:italic;flex-shrink:0;}
+.ncontent{flex:1;min-width:0;}
+.nmeta{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+.nappname{font-size:11px;color:#9CA3AF;font-weight:600;}
+.ntime{font-size:10px;color:#6B7280;background:#374151;padding:2px 8px;border-radius:20px;}
+.ntitle{font-size:13px;font-weight:700;color:#fff;margin-bottom:3px;}
+.nbody{font-size:12px;color:#D1D5DB;line-height:1.5;}
+.nactions{display:flex;gap:8px;margin-top:10px;}
+.nbtn{flex:1;padding:8px;border-radius:9px;border:none;font-size:11px;font-weight:700;cursor:pointer;}
+.nbtn-p{background:var(--purple);color:#fff;}
+.nbtn-s{background:#374151;color:#D1D5DB;}
+
+/* ── PUSH TOAST ── */
+@keyframes ptIn{from{transform:translateX(-50%) translateY(-120%);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+.ptoast{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);background:#1F2937;border-radius:18px;padding:13px 14px;z-index:500;box-shadow:0 12px 40px rgba(0,0,0,.45);display:flex;gap:10px;align-items:flex-start;animation:ptIn .42s cubic-bezier(.34,1.56,.64,1) both;}
+.pt-icon{width:38px;height:38px;background:linear-gradient(135deg,#7C3AED,#5B0EC5);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:17px;font-style:italic;flex-shrink:0;}
+.pt-appname{font-size:11px;color:#9CA3AF;font-weight:600;margin-bottom:2px;}
+.pt-title{font-size:13px;font-weight:700;color:#fff;margin-bottom:2px;line-height:1.3;}
+.pt-body{font-size:12px;color:#D1D5DB;line-height:1.4;}
+.pt-actions{display:flex;gap:7px;margin-top:9px;}
+.pt-btn{flex:1;padding:7px;border-radius:8px;border:none;font-size:11px;font-weight:700;cursor:pointer;}
+.pt-btn.pp{background:var(--purple);color:#fff;}
+.pt-btn.ss{background:#374151;color:#D1D5DB;}
+.pt-dismiss{background:none;border:none;color:#6B7280;font-size:20px;cursor:pointer;line-height:1;padding:0 2px;}
+
+/* ── FRESH ── */
+.fsec{background:var(--pbg);padding:16px 16px 8px;}
+.fhdr{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+.ftitle{font-size:26px;font-weight:900;color:var(--green);letter-spacing:-1px;}
+.fat9{background:var(--green);color:#fff;border-radius:8px;padding:2px 10px;font-size:20px;font-weight:900;}
+.fsub{font-size:13px;color:var(--muted);margin-bottom:12px;}
+.scats{display:flex;gap:16px;overflow-x:auto;margin-bottom:8px;}
+.scats::-webkit-scrollbar{display:none;}
+.scat{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:default;min-width:54px;}
+.scat-img{width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;}
+.scat-lbl{font-size:11px;font-weight:600;color:var(--text);text-align:center;line-height:1.2;}
+
+/* ── PRODUCTS ── */
+.pgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px 16px 12px;}
+.pcard2{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 1px 8px rgba(0,0,0,.07);}
+.pimg{aspect-ratio:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.pemoji{font-size:42px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.20));}
+.poffers{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.35));padding:4px 6px 5px;font-size:9px;font-weight:700;color:#fff;}
+.padd{position:absolute;bottom:6px;right:6px;width:28px;height:28px;background:#fff;border-radius:8px;border:2px solid var(--purple);color:var(--purple);font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(91,14,197,.15);}
+.pqty{position:absolute;bottom:5px;right:5px;display:flex;align-items:center;background:var(--pink);border-radius:8px;overflow:hidden;}
+.pqbtn{background:none;border:none;color:#fff;width:24px;height:26px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.pqnum{color:#fff;font-size:13px;font-weight:800;min-width:16px;text-align:center;}
+.pbody{padding:5px 8px 8px;}
+.pname{font-size:11px;font-weight:700;color:var(--text);margin-bottom:1px;}
+.pwt{font-size:10px;color:var(--muted);margin-bottom:3px;}
+.ppr{display:flex;align-items:center;gap:4px;}
+.ppold{font-size:10px;color:#D1D5DB;text-decoration:line-through;}
+.ppnew{font-size:13px;font-weight:800;color:var(--text);}
+
+/* ── UNLOCK TOAST ── */
+.utbar{background:#1F2937;color:#fff;border-radius:16px;padding:10px 14px;margin:0 16px 12px;display:flex;align-items:center;gap:10px;}
+.utlock{width:32px;height:32px;background:#374151;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.uttext{font-size:13px;font-weight:600;}
+.utamt{font-weight:800;color:#F9A825;}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #F3F4F6;display:flex;padding:8px 0 14px;z-index:60;}
+.bi{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;position:relative;}
+.bi-iw{position:relative;display:flex;align-items:center;justify-content:center;}
+.bi-lbl{font-size:10px;color:#9CA3AF;font-weight:500;}
+.bi.on .bi-lbl{color:var(--pink);font-weight:700;}
+.biz{width:26px;height:26px;background:var(--pink);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px;font-style:italic;}
+.bif{width:30px;height:30px;background:#F59E0B;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff;text-align:center;line-height:1.1;}
+.bi-new{position:absolute;top:-4px;right:-6px;background:var(--purple);color:#fff;border-radius:3px;font-size:7px;font-weight:800;padding:1px 3px;}
+
+/* ── FLOAT CART ── */
+@keyframes cpop{from{transform:scale(.5) translateY(10px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.fcart{position:absolute;bottom:74px;right:12px;background:var(--pink);border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(233,30,140,.42);cursor:pointer;z-index:55;animation:cpop .4s cubic-bezier(.34,1.56,.64,1) both;}
+.fci{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:18px;}
+.fcl{font-size:13px;font-weight:800;color:#fff;}
+.fcs{font-size:11px;color:rgba(255,255,255,.85);}
+
+/* ─────────────── CART PAGE ─────────────── */
+.chdr{background:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;}
+.cbk{background:none;border:none;font-size:22px;color:var(--text);cursor:pointer;}
+.caddr{flex:1;}
+.ctitle{font-size:15px;font-weight:800;color:var(--text);}
+.cadr{font-size:11px;color:var(--muted);}
+.csave{background:#F0FDF4;padding:9px 16px;font-size:13px;color:var(--green);display:flex;align-items:center;gap:6px;}
+
+/* cart block */
+.cblk{background:#fff;margin-bottom:8px;padding:16px;}
+.cblk-ttl{font-size:14px;font-weight:800;color:var(--text);margin-bottom:12px;}
+
+/* coupon */
+.cpbanner{background:#EFF6FF;border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.cpnew{background:#1D4ED8;color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:4px;}
+.cptxt{font-size:12px;color:#1E40AF;flex:1;}
+.cprow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #F3F4F6;}
+.cpicon{width:36px;height:36px;background:#F0FDF4;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.cptitle{font-size:13px;font-weight:700;color:var(--text);}
+.cpsub{font-size:11px;color:var(--amber);}
+.cplocked{border:1px solid #D1D5DB;border-radius:8px;padding:4px 12px;font-size:12px;color:var(--muted);background:#fff;cursor:pointer;}
+.cpview{font-size:13px;color:var(--purple);font-weight:600;margin-top:8px;cursor:pointer;}
+.cpay-row{display:flex;align-items:center;gap:10px;padding:10px 0;}
+.cpay-icon{width:36px;height:36px;background:#EFF6FF;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+
+/* PREV ORDER NUDGE */
+.pnudge{margin:0 0 8px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-top:1.5px solid #FCD34D;border-bottom:1.5px solid #FCD34D;}
+.pnhdr{padding:12px 16px 8px;display:flex;align-items:flex-start;justify-content:space-between;}
+.pntitle{font-size:14px;font-weight:800;color:#92400E;display:flex;align-items:center;gap:6px;}
+.pnsub{font-size:11px;color:#B45309;margin-top:2px;}
+.pntoggle{background:#F59E0B;color:#fff;border:none;border-radius:10px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer;}
+.pnlist{display:flex;gap:10px;overflow-x:auto;padding:0 16px 14px;}
+.pnlist::-webkit-scrollbar{display:none;}
+.pnocard{min-width:145px;background:#fff;border-radius:12px;border:1.5px solid #FDE68A;padding:10px 11px;flex-shrink:0;}
+.pnodate{font-size:10px;color:#9CA3AF;margin-bottom:4px;}
+.pnolabel{font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;line-height:1.3;}
+.pnototal{font-size:11px;color:var(--muted);margin-bottom:8px;}
+.pnobtn{width:100%;background:var(--purple);color:#fff;border:none;border-radius:9px;padding:7px;font-size:11px;font-weight:800;cursor:pointer;}
+.pnobtn.done{background:var(--green);}
+
+/* CART ITEMS — handles long lists */
+.citem-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.citem-hdr-left{display:flex;align-items:center;gap:8px;}
+.citem-count{background:var(--purple);color:#fff;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:800;}
+.citem-toggle{font-size:12px;color:var(--purple);font-weight:700;cursor:pointer;background:none;border:none;}
+.citem{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F9FAFB;}
+.citem:last-child{border-bottom:none;}
+.citem-img{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;background:#F9FAFB;}
+.citem-nm{font-size:14px;font-weight:700;color:var(--text);}
+.citem-wt{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.citem-qrow{display:flex;align-items:center;gap:8px;}
+.cqbtn{width:25px;height:25px;border-radius:7px;border:1.5px solid var(--purple);background:#fff;color:var(--purple);font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.cqnum{font-size:13px;font-weight:800;}
+.citem-rt{text-align:right;margin-left:auto;}
+.citem-old{font-size:10px;color:#D1D5DB;text-decoration:line-through;}
+.citem-price{font-size:15px;font-weight:800;}
+.cremove{font-size:11px;color:var(--muted);margin-top:3px;background:none;border:1px solid var(--border);border-radius:6px;padding:2px 8px;cursor:pointer;display:inline-block;}
+.wlist-row{display:flex;align-items:center;gap:10px;padding:10px 0 0;border-top:1px solid #F3F4F6;margin-top:4px;}
+.wlist-icon{width:34px;height:34px;background:#FFF0F5;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.wlist-add{border:1.5px solid var(--pink);border-radius:9px;padding:5px 12px;font-size:12px;color:var(--pink);font-weight:700;background:#fff;cursor:pointer;}
+
+/* PROGRESS */
+.progblk{background:#fff;padding:14px 16px;margin-bottom:8px;}
+.prog-track{height:5px;background:#F3F4F6;border-radius:3px;margin:8px 0 10px;}
+.prog-fill{height:100%;background:var(--green);border-radius:3px;}
+.mrow{display:flex;justify-content:space-between;}
+.ms{font-size:10px;color:var(--muted);text-align:center;}
+.ms.hit{color:var(--green);font-weight:700;}
+
+/* BILL */
+.brow{display:flex;justify-content:space-between;padding:7px 0;}
+.blbl{font-size:13px;color:var(--muted);}
+.bval{font-size:13px;font-weight:700;}
+.bdiv{height:1px;background:#F3F4F6;margin:4px 0;}
+
+/* PAY BAR */
+.paybar{background:#fff;padding:12px 16px 24px;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;position:sticky;bottom:0;z-index:50;}
+.payleft small{display:block;font-size:11px;color:var(--muted);}
+.payleft-amt{font-size:21px;font-weight:900;color:var(--text);}
+.paybtn{flex:1;background:linear-gradient(135deg,#E91E8C,#C2185B);color:#fff;border:none;border-radius:16px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(233,30,140,.35);}
+
+/* ── SUCCESS ── */
+.sucscr{display:flex;flex-direction:column;align-items:center;padding:0 0 30px;background:var(--pbg);min-height:100%;}
+.suchero{width:100%;background:linear-gradient(145deg,#7C3AED,#5B0EC5);padding:32px 24px 28px;text-align:center;border-radius:0 0 28px 28px;margin-bottom:22px;}
+.sucanim{font-size:72px;margin-bottom:12px;}
+.suctitle{font-size:26px;font-weight:900;color:#fff;margin-bottom:6px;}
+.sucsub{font-size:14px;color:rgba(255,255,255,.8);line-height:1.5;}
+.succard{background:#fff;border-radius:18px;padding:18px;width:calc(100% - 32px);margin-bottom:14px;box-shadow:var(--sh);}
+.succard-ttl{font-size:14px;font-weight:800;color:var(--text);margin-bottom:12px;}
+.sucrow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #F9FAFB;font-size:13px;}
+.sucrow:last-child{border-bottom:none;}
+.suctotal{display:flex;justify-content:space-between;padding:10px 0 0;font-size:15px;font-weight:800;border-top:1px solid var(--border);margin-top:4px;}
+.remcard{background:#fff;border-radius:18px;padding:18px;width:calc(100% - 32px);margin-bottom:20px;border:1.5px dashed #FCD34D;box-shadow:var(--sh);}
+.remcard-ttl{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:#92400E;margin-bottom:10px;}
+.remitem{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;color:var(--text);}
+.remdot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;}
+.homebtn{background:linear-gradient(135deg,#7C3AED,#5B0EC5);color:#fff;border:none;border-radius:16px;padding:15px 32px;font-size:16px;font-weight:800;cursor:pointer;width:calc(100% - 32px);box-shadow:0 4px 16px rgba(91,14,197,.30);}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect} = React;
+
+/* ── DISH GRADIENTS ─────────────────────────────────────────────────────── */
+const DS = {
+  1:{bg:"linear-gradient(145deg,#FF8C42,#E63B0F,#8B1A00)",e:"🍛"},
+  2:{bg:"linear-gradient(145deg,#D4A017,#8B4513,#4A1800)",e:"🫘"},
+  3:{bg:"linear-gradient(145deg,#FF9F45,#FF5722,#BF360C)",e:"🍗"},
+  4:{bg:"linear-gradient(145deg,#FF6B6B,#C0392B,#7B241C)",e:"🍝"},
+  5:{bg:"linear-gradient(145deg,#B2DFDB,#00897B,#004D40)",e:"🍄"},
+  6:{bg:"linear-gradient(145deg,#80DEEA,#0097A7,#006064)",e:"🫙"},
+  7:{bg:"linear-gradient(145deg,#FFCC80,#FFA726,#E65100)",e:"🥣"},
+  8:{bg:"linear-gradient(145deg,#FFE082,#FFB300,#FF6F00)",e:"🫓"},
+  9:{bg:"linear-gradient(145deg,#FFAB91,#FF5722,#BF360C)",e:"🍲"},
+  10:{bg:"linear-gradient(145deg,#EF9A9A,#C62828,#4A0000)",e:"🍖"},
+};
+
+const BRANDS = {
+  paneer:["Amul","Mother Dairy","Gowardhan","Milky Mist"],
+  cream:["Amul","Nestlé Milkmaid","Britannia","Mother Dairy","Elle & Vire"],
+  butter:["Amul","Britannia","Mother Dairy","Nandini"],
+  paste:["Everest","MDH","Catch","Kitchen Express","Swad"],
+  masala:["Everest","MDH","Catch","MTR","Eastern","Priya"],
+  batter:["ID Fresh","Brahmin's","MTR","GreenChoice"],
+  puri:["Haldiram's","Bikaji","Balaji","Wai Wai"],
+  pasta:["Barilla","Del Monte","Borges","Bambino","Unibic"],
+  oil:["DiSano","Figaro","Borges","Del Monte","Oleev"],
+  chutney:["MTR","Priya","Eastern","Tops","Patak's"],
+};
+
+/* ── RECIPE DATA ─────────────────────────────────────────────────────────── */
+const BASKETS = [
+  // Indian Curry
+  {id:1,name:"Paneer Makhani",cat:"Indian Curry",servings:"4 servings",basePrice:320,ingredients:[
+    {id:1,name:"Paneer",emoji:"🧀",sizes:["200g","500g","1kg"],price:[80,180,320],size:1,qty:1,bk:"paneer",brand:0},
+    {id:2,name:"Tomatoes",emoji:"🍅",sizes:["500g","1kg","2kg"],price:[22,40,75],size:1,qty:1,bk:null,brand:null},
+    {id:3,name:"Onion",emoji:"🧅",sizes:["500g","1kg"],price:[18,32],size:1,qty:1,bk:null,brand:null},
+    {id:4,name:"Garlic & Ginger Paste",emoji:"🧄",sizes:["100g","200g"],price:[20,35],size:0,qty:1,bk:"paste",brand:0},
+    {id:5,name:"Fresh Cream",emoji:"🥛",sizes:["200ml","500ml"],price:[38,85],size:0,qty:1,bk:"cream",brand:0},
+    {id:6,name:"Butter",emoji:"🧈",sizes:["100g","200g"],price:[58,110],size:0,qty:1,bk:"butter",brand:0},
+    {id:7,name:"Makhani Masala",emoji:"🌶️",sizes:["50g","100g"],price:[22,40],size:0,qty:1,bk:"masala",brand:0},
+  ]},
+  {id:2,name:"Dal Makhani",cat:"Indian Curry",servings:"4 servings",basePrice:175,ingredients:[
+    {id:1,name:"Black Urad Dal",emoji:"🫘",sizes:["250g","500g"],price:[42,78],size:1,qty:1,bk:null,brand:null},
+    {id:2,name:"Rajma",emoji:"🫘",sizes:["200g","500g"],price:[35,80],size:0,qty:1,bk:null,brand:null},
+    {id:3,name:"Tomatoes",emoji:"🍅",sizes:["500g","1kg"],price:[22,40],size:0,qty:1,bk:null,brand:null},
+    {id:4,name:"Butter",emoji:"🧈",sizes:["100g","200g"],price:[58,110],size:0,qty:1,bk:"butter",brand:0},
+    {id:5,name:"Fresh Cream",emoji:"🥛",sizes:["200ml","500ml"],price:[38,85],size:0,qty:1,bk:"cream",brand:0},
+    {id:6,name:"Ginger & Garlic Paste",emoji:"🧄",sizes:["100g","200g"],price:[20,35],size:0,qty:1,bk:"paste",brand:0},
+  ]},
+  {id:3,name:"Chicken Tikka Masala",cat:"Indian Curry",servings:"4 servings",basePrice:395,ingredients:[
+    {id:1,name:"Chicken Boneless",emoji:"🍗",sizes:["500g","1kg"],price:[190,360],size:1,qty:1,bk:null,brand:null},
+    {id:2,name:"Curd / Yogurt",emoji:"🥛",sizes:["200g","400g"],price:[24,44],size:0,qty:1,bk:null,brand:null},
+    {id:3,name:"Tomatoes",emoji:"🍅",sizes:["500g","1kg"],price:[22,40],size:0,qty:1,bk:null,brand:null},
+    {id:4,name:"Onion",emoji:"🧅",sizes:["500g","1kg"],price:[18,32],size:0,qty:1,bk:null,brand:null},
+    {id:5,name:"Tikka Masala",emoji:"🌶️",sizes:["50g","100g"],price:[30,55],size:0,qty:1,bk:"masala",brand:0},
+    {id:6,name:"Garlic & Ginger Paste",emoji:"🧄",sizes:["100g","200g"],price:[20,35],size:0,qty:1,bk:"paste",brand:0},
+  ]},
+  // Continental
+  {id:4,name:"Penne Arrabiata",cat:"Continental",servings:"2 servings",basePrice:215,ingredients:[
+    {id:1,name:"Penne Pasta",emoji:"🍝",sizes:["250g","500g"],price:[55,95],size:0,qty:1,bk:"pasta",brand:0},
+    {id:2,name:"Tomatoes",emoji:"🍅",sizes:["500g","1kg"],price:[22,40],size:0,qty:1,bk:null,brand:null},
+    {id:3,name:"Garlic",emoji:"🧄",sizes:["50g","100g"],price:[14,24],size:0,qty:1,bk:null,brand:null},
+    {id:4,name:"Olive Oil",emoji:"🫙",sizes:["200ml","500ml"],price:[90,200],size:0,qty:1,bk:"oil",brand:0},
+    {id:5,name:"Chilli Flakes",emoji:"🌶️",sizes:["20g","50g"],price:[18,38],size:0,qty:1,bk:"masala",brand:0},
+  ]},
+  {id:5,name:"Mushroom Soup",cat:"Continental",servings:"2 servings",basePrice:165,ingredients:[
+    {id:1,name:"Button Mushrooms",emoji:"🍄",sizes:["200g","400g"],price:[55,100],size:0,qty:1,bk:null,brand:null},
+    {id:2,name:"Fresh Cream",emoji:"🥛",sizes:["200ml","500ml"],price:[38,85],size:0,qty:1,bk:"cream",brand:0},
+    {id:3,name:"Onion",emoji:"🧅",sizes:["200g","500g"],price:[10,22],size:0,qty:1,bk:null,brand:null},
+    {id:4,name:"Butter",emoji:"🧈",sizes:["50g","100g"],price:[30,58],size:0,qty:1,bk:"butter",brand:0},
+    {id:5,name:"Mixed Herbs",emoji:"🌿",sizes:["20g","50g"],price:[20,42],size:0,qty:1,bk:"masala",brand:0},
+  ]},
+  // Chaat
+  {id:6,name:"Pani Puri Kit",cat:"Chaat",servings:"4 servings",basePrice:130,ingredients:[
+    {id:1,name:"Ready-made Puris",emoji:"⭕",sizes:["50 pcs","100 pcs"],price:[42,78],size:0,qty:1,bk:"puri",brand:0},
+    {id:2,name:"Boiled Chickpeas",emoji:"🫘",sizes:["200g","400g"],price:[22,40],size:0,qty:1,bk:null,brand:null},
+    {id:3,name:"Potato",emoji:"🥔",sizes:["500g","1kg"],price:[18,32],size:0,qty:1,bk:null,brand:null},
+    {id:4,name:"Pani Puri Masala",emoji:"🌶️",sizes:["50g","100g"],price:[22,40],size:0,qty:1,bk:"masala",brand:0},
+    {id:5,name:"Tamarind Chutney",emoji:"🍶",sizes:["100g","200g"],price:[25,45],size:0,qty:1,bk:"chutney",brand:0},
+    {id:6,name:"Mint Leaves",emoji:"🌿",sizes:["50g","100g"],price:[14,24],size:0,qty:1,bk:null,brand:null},
+  ]},
+  {id:7,name:"Bhel Puri Kit",cat:"Chaat",servings:"2 servings",basePrice:112,ingredients:[
+    {id:1,name:"Puffed Rice (Murmura)",emoji:"🌾",sizes:["200g","500g"],price:[20,45],size:0,qty:1,bk:null,brand:null},
+    {id:2,name:"Sev",emoji:"🌀",sizes:["100g","200g"],price:[28,50],size:0,qty:1,bk:null,brand:null},
+    {id:3,name:"Onion",emoji:"🧅",sizes:["200g","500g"],price:[10,22],size:0,qty:1,bk:null,brand:null},
+    {id:4,name:"Tamarind Chutney",emoji:"🍶",sizes:["100g","200g"],price:[25,45],size:0,qty:1,bk:"chutney",brand:0},
+    {id:5,name:"Green Chutney",emoji:"🍵",sizes:["100g","200g"],price:[22,40],size:0,qty:1,bk:"chutney",brand:0},
+  ]},
+  // South Indian
+  {id:8,name:"Masala Dosa",cat:"South Indian",servings:"4 servings",basePrice:175,ingredients:[
+    {id:1,name:"Dosa Batter (Ready)",emoji:"🫙",sizes:["500g","1kg"],price:[48,88],size:0,qty:1,bk:"batter",brand:0},
+    {id:2,name:"Potato",emoji:"🥔",sizes:["500g","1kg"],price:[18,32],size:0,qty:1,bk:null,brand:null},
+    {id:3,name:"Onion",emoji:"🧅",sizes:["200g","500g"],price:[10,22],size:0,qty:1,bk:null,brand:null},
+    {id:4,name:"Mustard Seeds",emoji:"🔵",sizes:["50g","100g"],price:[16,28],size:0,qty:1,bk:"masala",brand:0},
+    {id:5,name:"Coconut Chutney Mix",emoji:"🥥",sizes:["100g","200g"],price:[32,58],size:0,qty:1,bk:"chutney",brand:0},
+  ]},
+  {id:9,name:"Sambar Rice",cat:"South Indian",servings:"4 servings",basePrice:148,ingredients:[
+    {id:1,name:"Toor Dal",emoji:"🫘",sizes:["250g","500g"],price:[38,72],size:0,qty:1,bk:null,brand:null},
+    {id:2,name:"Basmati Rice",emoji:"🍚",sizes:["500g","1kg"],price:[52,98],size:0,qty:1,bk:null,brand:null},
+    {id:3,name:"Mixed Vegetables",emoji:"🥦",sizes:["200g","500g"],price:[40,90],size:0,qty:1,bk:null,brand:null},
+    {id:4,name:"Sambar Powder",emoji:"🌶️",sizes:["50g","100g"],price:[22,40],size:0,qty:1,bk:"masala",brand:0},
+    {id:5,name:"Tamarind",emoji:"🍮",sizes:["50g","100g"],price:[14,24],size:0,qty:1,bk:null,brand:null},
+  ]},
+  {id:10,name:"Chettinad Chicken",cat:"South Indian",servings:"4 servings",basePrice:368,ingredients:[
+    {id:1,name:"Chicken Curry Cut",emoji:"🍗",sizes:["500g","1kg"],price:[175,340],size:1,qty:1,bk:null,brand:null},
+    {id:2,name:"Onion",emoji:"🧅",sizes:["500g","1kg"],price:[18,32],size:0,qty:1,bk:null,brand:null},
+    {id:3,name:"Tomatoes",emoji:"🍅",sizes:["250g","500g"],price:[14,22],size:0,qty:1,bk:null,brand:null},
+    {id:4,name:"Chettinad Masala",emoji:"🌶️",sizes:["50g","100g"],price:[35,65],size:0,qty:1,bk:"masala",brand:0},
+    {id:5,name:"Grated Coconut",emoji:"🥥",sizes:["100g","200g"],price:[25,45],size:0,qty:1,bk:null,brand:null},
+    {id:6,name:"Curry Leaves",emoji:"🍃",sizes:["20g","50g"],price:[10,18],size:0,qty:1,bk:null,brand:null},
+  ]},
+];
+
+const PRODUCTS = [
+  {e:"🧅",nm:"Onion",w:"450-500g",p:9,o:49,bg:"radial-gradient(ellipse at 40% 35%,#D4548A,#7B1D6A)"},
+  {e:"🍅",nm:"Tomato Local",w:"450-500g",p:9,o:35,bg:"radial-gradient(ellipse at 35% 30%,#FF6B6B,#B71C1C)"},
+  {e:"🥕",nm:"Carrot Ooty",w:"450-500g",p:9,o:29,bg:"radial-gradient(ellipse at 40% 35%,#FFB347,#E65100)"},
+  {e:"🥒",nm:"Cucumber",w:"2 pcs",p:19,o:35,bg:"radial-gradient(ellipse at 35% 30%,#81C784,#2E7D32)"},
+  {e:"🥬",nm:"Spinach",w:"250g",p:15,o:29,bg:"radial-gradient(ellipse at 35% 30%,#A5D6A7,#1B5E20)"},
+  {e:"🫑",nm:"Capsicum",w:"300g",p:29,o:49,bg:"radial-gradient(ellipse at 40% 35%,#81C784,#558B2F)"},
+];
+
+const PREV_ORDERS = [
+  {id:1,date:"22 May",label:"Milk 1L, Bread 400g, Eggs 6pc",total:"₹89",items:[
+    {id:11,nm:"Toned Milk",emoji:"🥛",weight:"1L",price:28,oldPrice:35,qty:1},
+    {id:12,nm:"Bread",emoji:"🍞",weight:"400g",price:35,oldPrice:40,qty:1},
+    {id:13,nm:"Eggs",emoji:"🥚",weight:"6 pcs",price:26,oldPrice:30,qty:1},
+  ]},
+  {id:2,date:"18 May",label:"Paneer 200g, Onion 1kg, Tomatoes",total:"₹132",items:[
+    {id:21,nm:"Paneer",emoji:"🧀",weight:"200g",price:80,oldPrice:95,qty:1},
+    {id:22,nm:"Onion",emoji:"🧅",weight:"1kg",price:32,oldPrice:49,qty:1},
+    {id:23,nm:"Tomatoes",emoji:"🍅",weight:"500g",price:22,oldPrice:35,qty:1},
+  ]},
+  {id:3,date:"14 May",label:"Dosa Batter, Coconut Chutney",total:"₹78",items:[
+    {id:31,nm:"Dosa Batter",emoji:"🫙",weight:"500g",price:48,oldPrice:55,qty:1},
+    {id:32,nm:"Coconut Chutney",emoji:"🥥",weight:"100g",price:32,oldPrice:38,qty:1},
+  ]},
+];
+
+// Accurate notification copy as per user brief
+const SMART_NOTIFS = [
+  {id:1,emoji:"🛒",
+   title:"Fresh essentials, right when you need them.",
+   body:"Reorder your favourites instantly.",
+   when:"7:00 AM",item:"Toned Milk 1L",price:28},
+  {id:2,emoji:"🔔",
+   title:"Your next refill is due soon.",
+   body:"Bread 400g might be running low. Reorder now.",
+   when:"8:00 AM",item:"Bread 400g",price:35},
+  {id:3,emoji:"🔔",
+   title:"Your next refill is due soon.",
+   body:"Onion 1kg is likely getting low. Add a fresh batch.",
+   when:"6:00 PM",item:"Onion 1kg",price:32},
+];
+
+/* ── BRAND PICKER SHEET ──────────────────────────────────────────────────── */
+function BrandPicker({ing, onSelect, onClose}){
+  const list = BRANDS[ing.bk];
+  return (
+    <div className="bpovl">
+      <div className="bpbdp" onClick={onClose}/>
+      <div className="bpsheet">
+        <div className="bphdl"/>
+        <div className="bptitle">Select Brand</div>
+        <div className="bpsub">for {ing.name}</div>
+        <div className="bplist">
+          {list.map((b,bi)=>(
+            <div key={bi} className="bpopt" onClick={()=>onSelect(bi)}>
+              <div className={`bpradio${ing.brand===bi?" sel":""}`}/>
+              <span className="bpopt-name">{b}</span>
+              {ing.brand===bi && <span className="bpopt-check">✓</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── BASKET MODAL ────────────────────────────────────────────────────────── */
+function BasketModal({basket, onClose, onAddToCart}){
+  const ds = DS[basket.id];
+  const [ings, setIngs] = useState(basket.ingredients.map(i=>({...i})));
+  const [brandPicker, setBrandPicker] = useState(null); // ing object
+
+  const total = ings.reduce((s,i)=>s+i.price[i.size]*i.qty, 0);
+  const setQty   = (id,d)=> setIngs(p=>p.map(i=>i.id===id?{...i,qty:Math.max(1,i.qty+d)}:i));
+  const setSize  = (id,v)=> setIngs(p=>p.map(i=>i.id===id?{...i,size:+v}:i));
+  const setBrand = (id,b)=> setIngs(p=>p.map(i=>i.id===id?{...i,brand:b}:i));
+  const delIng   = (id)  => setIngs(p=>p.filter(i=>i.id!==id));
+
+  const handleBrandSelect = (bi)=>{
+    setBrand(brandPicker.id, bi);
+    setBrandPicker(null);
+  };
+
+  return (
+    <div className="movl">
+      <div className="mbdp" onClick={onClose}/>
+      <div className="msheet">
+        <div className="mhdl"/>
+        {/* HERO */}
+        <div className="mhero" style={{background:ds.bg}}>
+          <span className="mhero-emoji">{ds.e}</span>
+          <div>
+            <div className="mhero-cat">RECIPE KIT · {basket.cat}</div>
+            <div className="mhero-name">{basket.name}</div>
+            <div className="mhero-meta">🍽 {basket.servings} · {ings.length} ingredients</div>
+          </div>
+          <button className="mhero-close" onClick={onClose}>×</button>
+        </div>
+        {/* INGREDIENTS */}
+        <div className="mbody">
+          {ings.map(ing=>{
+            const curBrand = ing.bk ? BRANDS[ing.bk][ing.brand] : null;
+            return (
+              <div className="icard" key={ing.id}>
+                <div className="icard-top">
+                  <span className="icard-emoji">{ing.emoji}</span>
+                  <span className="icard-name">{ing.name}</span>
+                  <button className="icard-del" onClick={()=>delIng(ing.id)} title="Remove">×</button>
+                </div>
+                <div className="icard-bot">
+                  {/* BRAND — tap to open picker */}
+                  {curBrand && (
+                    <button className="brand-btn" onClick={()=>setBrandPicker(ing)}>
+                      <span>{curBrand}</span>
+                      <span className="brand-btn-arrow">▾</span>
+                    </button>
+                  )}
+                  {/* SIZE */}
+                  <select className="size-sel" value={ing.size}
+                    onChange={e=>setSize(ing.id,e.target.value)}>
+                    {ing.sizes.map((s,si)=><option key={si} value={si}>{s}</option>)}
+                  </select>
+                  {/* QTY */}
+                  <div className="qpill">
+                    <button className="qpbtn" onClick={()=>setQty(ing.id,-1)}>–</button>
+                    <span className="qpnum">{ing.qty}</span>
+                    <button className="qpbtn" onClick={()=>setQty(ing.id,1)}>+</button>
+                  </div>
+                  {/* PRICE */}
+                  <span className="icard-price">₹{ing.price[ing.size]*ing.qty}</span>
+                </div>
+              </div>
+            );
+          })}
+          <div style={{height:8}}/>
+        </div>
+        {/* FOOTER */}
+        <div className="mftr">
+          <div className="mftr-row">
+            <div>
+              <div className="mftr-lbl">Basket total</div>
+              <div className="mftr-note">Adjust qty & size above · remove items you already have</div>
+            </div>
+            <div className="mftr-amt">₹{total}</div>
+          </div>
+          <button className="mcta" onClick={()=>onAddToCart(ings,total)}>
+            Add Basket to Cart — ₹{total}
+          </button>
+          <span className="mexplore" onClick={onClose}>Explore more products →</span>
+        </div>
+        {/* BRAND PICKER (inside modal) */}
+        {brandPicker && (
+          <BrandPicker
+            ing={brandPicker}
+            onSelect={handleBrandSelect}
+            onClose={()=>setBrandPicker(null)}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ── NOTIFICATION PANEL ──────────────────────────────────────────────────── */
+function NotifPanel({onClose}){
+  return (
+    <div className="npanel">
+      <div className="nphdr">
+        <div>
+          <div className="nptitle">🔔 Smart Reorder Reminders</div>
+          <div className="npsub">Based on your order history &amp; usage patterns</div>
+        </div>
+        <button className="npclose" onClick={onClose}>×</button>
+      </div>
+      <div className="nplist">
+        <div className="nplabel" style={{marginTop:8}}>Upcoming · {SMART_NOTIFS.length} scheduled</div>
+        {SMART_NOTIFS.map(n=>(
+          <div key={n.id} className="ncard">
+            <div className="napp-icon">z</div>
+            <div className="ncontent">
+              <div className="nmeta">
+                <span className="nappname">Zepto</span>
+                <span className="ntime">{n.when}</span>
+              </div>
+              <div className="ntitle">{n.emoji} {n.title}</div>
+              <div className="nbody">{n.body}</div>
+              <div className="nactions">
+                <button className="nbtn nbtn-p">Reorder {n.item} — ₹{n.price}</button>
+                <button className="nbtn nbtn-s">Remind Later</button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ── PUSH TOAST ──────────────────────────────────────────────────────────── */
+function PushToast({notif, onDismiss}){
+  return (
+    <div className="ptoast">
+      <div className="pt-icon">z</div>
+      <div style={{flex:1}}>
+        <div className="pt-appname">Zepto · now</div>
+        <div className="pt-title">{notif.emoji} {notif.title}</div>
+        <div className="pt-body">{notif.body}</div>
+        <div className="pt-actions">
+          <button className="pt-btn pp">Reorder Now — ₹{notif.price}</button>
+          <button className="pt-btn ss" onClick={onDismiss}>Later</button>
+        </div>
+      </div>
+      <button className="pt-dismiss" onClick={onDismiss}>×</button>
+    </div>
+  );
+}
+
+/* ── HOME PAGE ───────────────────────────────────────────────────────────── */
+function HomePage({cartCount, onGoCart, onBasketAdd}){
+  const [openBasket, setOpenBasket]   = useState(null);
+  const [addedIds, setAddedIds]       = useState([]);
+  const [bCat, setBCat]               = useState("All");
+  const [prodQtys, setProdQtys]       = useState({});
+  const [showNotifs, setShowNotifs]   = useState(false);
+  const [toast, setToast]             = useState(null);
+
+  const showToast = m=>{ setToast(m); setTimeout(()=>setToast(null),2600); };
+  const totalCart = cartCount + Object.values(prodQtys).reduce((s,v)=>s+(v>0?1:0),0);
+  const CATS = ["All","Indian Curry","Continental","Chaat","South Indian"];
+  const visibleBaskets = bCat==="All" ? BASKETS : BASKETS.filter(b=>b.cat===bCat);
+
+  const handleBasketAdd = (ings,total)=>{
+    const prev = openBasket;
+    setAddedIds(p=>[...p,prev.id]);
+    setOpenBasket(null);
+    showToast(`${prev.name} basket added to cart 🛒`);
+    onBasketAdd && onBasketAdd();
+  };
+  const cp = (i,d)=> setProdQtys(p=>({...p,[i]:Math.max(0,(p[i]||0)+d)}));
+
+  return (
+    <div className="screen pb80">
+      {/* STATUS */}
+      <div className="sb">
+        <span style={{fontWeight:700}}>7:35</span>
+        <div style={{display:"flex",gap:6,alignItems:"center",fontSize:11}}>
+          <span>📵</span><span style={{fontWeight:600}}>WiFi</span><span>VoLTE</span><span>79%</span>
+        </div>
+      </div>
+
+      {/* TOPBAR */}
+      <div className="topbar">
+        <div>
+          <div className="drow">
+            <span className="bolt">⚡</span>
+            <span className="dmins">15 minutes</span>
+          </div>
+          <div className="arow">
+            Home – B/205, ***** Blg, ***** Nag...
+            <span style={{fontSize:10}}>▾</span>
+          </div>
+        </div>
+        <div style={{display:"flex",gap:8,alignItems:"center"}}>
+          <button onClick={()=>setShowNotifs(true)}
+            style={{background:"none",border:"none",cursor:"pointer",position:"relative",fontSize:20,padding:"2px 4px"}}>
+            🔔
+            <span style={{position:"absolute",top:0,right:0,width:8,height:8,
+              background:"#E91E8C",borderRadius:"50%",border:"1.5px solid #EDE7FF"}}/>
+          </button>
+          <div className="avi">👤</div>
+        </div>
+      </div>
+
+      {/* STORE TABS */}
+      <div className="stabs">
+        <div className="stab"><span style={{fontStyle:"italic",fontSize:16,fontWeight:900,color:"#5B0EC5"}}>zepto</span></div>
+        <div className="stab">☀️ Summer Store</div>
+        <div className="stab"><b>Super Mall.</b></div>
+        <div className="stab">
+          <span style={{color:"#E65100",fontStyle:"italic",fontSize:14,fontWeight:900}}>cafe</span>
+          <span style={{fontSize:11,color:"#5B0EC5",fontWeight:700}}> From ₹39</span>
+        </div>
+      </div>
+
+      {/* SEARCH */}
+      <div className="swrap">
+        <div className="srow">
+          <div className="sbox">
+            <span className="sicon">🔍</span>
+            <span className="sph">Search for "Milk"</span>
+          </div>
+          <div className="icpill">🍦<br/>ICE CREAM<br/>CARNIVAL</div>
+        </div>
+      </div>
+
+      {/* CATEGORY CHIPS */}
+      <div className="cstrip">
+        {[
+          {emoji:"🛍️",label:"All",active:true},
+          {emoji:"☀️",label:"Vacation",active:false},
+          {emoji:"🍉",label:"Fresh",active:false},
+          {emoji:"🏠",label:"Home",active:false},
+          {emoji:"👗",label:"Fashion",active:false},
+          {emoji:"⚡",label:"Extras",active:false},
+        ].map((c,i)=>(
+          <div key={i} className={`cchip${c.active?" on":""}`}>
+            <span className="ce">{c.emoji}</span>
+            <span className="cl">{c.label}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* PROMO */}
+      <div className="psec">
+        <div className="prow">
+          <div className="pcard">
+            <div className="pzbag">Z</div>
+            <div><div className="plabel">₹0 FEES</div><div className="psub">Zero hidden charges</div></div>
+          </div>
+          <div className="pcard">
+            <div className="plight">⚡</div>
+            <div><div className="plabel">EVERYDAY LOWEST</div><div className="psub">PRICES</div></div>
+          </div>
+        </div>
+        <div className="frow">
+          <span className="ftag">✅ ₹0 Handling Fee</span>
+          <span className="ftag">✅ ₹0 Delivery Fee*</span>
+          <span className="ftag">✅ ₹0 Rain &amp; Surge Fee</span>
+        </div>
+        <div style={{fontSize:10,color:"#9CA3AF",marginTop:4}}>*T&amp;C Apply. Above specific minimum order value</div>
+      </div>
+
+      {/* ── RECIPE BASKETS ── */}
+      <div className="bwrap">
+        <div className="bhdr">
+          <div className="btitle">🍽 Recipe Baskets</div>
+          <div className="bsub">Pre-built grocery kits for your favourite dishes</div>
+        </div>
+        {/* CATEGORY FILTER */}
+        <div className="bcats">
+          {CATS.map(c=>(
+            <button key={c} className={`bcat${bCat===c?" on":""}`} onClick={()=>setBCat(c)}>{c}</button>
+          ))}
+        </div>
+        {/* CARDS */}
+        <div className="bscroll">
+          {visibleBaskets.map(b=>{
+            const ds = DS[b.id];
+            const added = addedIds.includes(b.id);
+            return (
+              <div key={b.id} className={`bcard${added?" done":""}`} onClick={()=>setOpenBasket(b)}>
+                <div className="bimg" style={{background:ds.bg}}>
+                  <span className="bdish">{ds.e}</span>
+                  {added && <div className="bcheck">✓</div>}
+                </div>
+                <div className="bbody">
+                  <div className="bname">{b.name}</div>
+                  <div className="bcat-tag">{b.cat}</div>
+                  <div className="bfoot">
+                    <div className="bprice">₹{b.basePrice}+</div>
+                    <button className="bbtn" onClick={e=>{e.stopPropagation();setOpenBasket(b);}}>
+                      {added?"Added":"View"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* FRESH */}
+      <div className="fsec">
+        <div className="fhdr">
+          <span className="ftitle">FRESH</span>
+          <div className="fat9">@₹9</div>
+        </div>
+        <div className="fsub">Handpicked daily essentials</div>
+        <div className="scats">
+          {[{e:"🏷️",l:"₹9 Zone",bg:"#FFE4E6"},{e:"🥬",l:"Veggies",bg:"#D1FAE5"},
+            {e:"🍊",l:"Fruits",bg:"#FEF3C7"},{e:"✨",l:"New Launches",bg:"#EDE9FE"},
+            {e:"💐",l:"Bouquet Plan",bg:"#FDF2F8"}].map((s,i)=>(
+            <div key={i} className="scat">
+              <div className="scat-img" style={{background:s.bg}}>{s.e}</div>
+              <span className="scat-lbl">{s.l}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* PRODUCTS */}
+      <div className="pgrid">
+        {PRODUCTS.map((p,i)=>{
+          const q = prodQtys[i]||0;
+          return (
+            <div key={i} className="pcard2">
+              <div className="pimg" style={{background:p.bg}}>
+                <span className="pemoji">{p.e}</span>
+                <div className="poffers">Offers ↑</div>
+                {q===0
+                  ? <div className="padd" onClick={()=>cp(i,1)}>+</div>
+                  : <div className="pqty">
+                      <button className="pqbtn" onClick={()=>cp(i,-1)}>–</button>
+                      <span className="pqnum">{q}</span>
+                      <button className="pqbtn" onClick={()=>cp(i,1)}>+</button>
+                    </div>
+                }
+              </div>
+              <div className="pbody">
+                <div className="pname">{p.nm}</div>
+                <div className="pwt">{p.w}</div>
+                <div className="ppr">
+                  <span className="ppold">₹{p.o}</span>
+                  <span className="ppnew">₹{p.p}</span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* UNLOCK */}
+      <div className="utbar">
+        <div className="utlock">🔒</div>
+        <div>
+          <div className="uttext">Unlock free delivery</div>
+          <div className="uttext">Shop for <span className="utamt">₹99</span></div>
+        </div>
+      </div>
+
+      {/* BASKET MODAL */}
+      {openBasket && (
+        <BasketModal basket={openBasket} onClose={()=>setOpenBasket(null)} onAddToCart={handleBasketAdd}/>
+      )}
+
+      {/* NOTIF PANEL */}
+      {showNotifs && <NotifPanel onClose={()=>setShowNotifs(false)}/>}
+
+      {/* TOAST */}
+      {toast && (
+        <div style={{position:"absolute",bottom:88,left:"50%",transform:"translateX(-50%)",
+          background:"#111827",color:"#fff",borderRadius:14,padding:"10px 20px",
+          fontSize:13,fontWeight:700,whiteSpace:"nowrap",zIndex:150,
+          boxShadow:"0 4px 20px rgba(0,0,0,.25)"}}>
+          {toast}
+        </div>
+      )}
+
+      {/* FLOATING CART */}
+      {totalCart>0 && (
+        <div className="fcart" onClick={onGoCart}>
+          <div className="fci">🛍️</div>
+          <div>
+            <div className="fcl">Cart</div>
+            <div className="fcs">{totalCart} item{totalCart>1?"s":""}</div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── CART PAGE ───────────────────────────────────────────────────────────── */
+const LONG_CART = [
+  {id:1, nm:"Onion",         emoji:"🧅",weight:"450-500g",price:9,  oldPrice:49,qty:1},
+  {id:2, nm:"Toned Milk",    emoji:"🥛",weight:"1L",      price:28, oldPrice:35,qty:1},
+  {id:3, nm:"Paneer",        emoji:"🧀",weight:"200g",    price:80, oldPrice:95,qty:1},
+  {id:4, nm:"Tomatoes",      emoji:"🍅",weight:"500g",    price:22, oldPrice:35,qty:2},
+  {id:5, nm:"Bread",         emoji:"🍞",weight:"400g",    price:35, oldPrice:40,qty:1},
+  {id:6, nm:"Eggs",          emoji:"🥚",weight:"6 pcs",   price:26, oldPrice:30,qty:1},
+  {id:7, nm:"Butter",        emoji:"🧈",weight:"100g",    price:58, oldPrice:65,qty:1},
+  {id:8, nm:"Garlic Paste",  emoji:"🧄",weight:"100g",    price:20, oldPrice:28,qty:1},
+  {id:9, nm:"Fresh Cream",   emoji:"🫙",weight:"200ml",   price:38, oldPrice:45,qty:1},
+  {id:10,nm:"Makhani Masala",emoji:"🌶️",weight:"50g",    price:22, oldPrice:32,qty:1},
+];
+
+function CartPage({onBack, onPay}){
+  const [items, setItems]   = useState(LONG_CART);
+  const [showAll, setShowAll] = useState(false);
+  const [showPrev, setShowPrev] = useState(false);
+  const [reordered, setReordered] = useState([]);
+
+  const subtotal = items.reduce((s,i)=>s+i.price*i.qty,0);
+  const savings  = items.reduce((s,i)=>s+(i.oldPrice-i.price)*i.qty,0);
+  const del = subtotal>=99?0:25;
+  const total = subtotal+del;
+  const pct = Math.min((subtotal/400)*100,100);
+
+  const rem = id=> setItems(p=>p.filter(i=>i.id!==id));
+  const upd = (id,d)=> setItems(p=>p.map(i=>i.id===id?{...i,qty:Math.max(1,i.qty+d)}:i));
+  const reorder = o=>{
+    o.items.forEach(item=>{
+      if(!items.find(c=>c.nm===item.nm))
+        setItems(p=>[...p,{...item,id:Date.now()+Math.random()}]);
+    });
+    setReordered(p=>[...p,o.id]);
+  };
+
+  const COLLAPSE_AT = 5;
+  const visibleItems = showAll ? items : items.slice(0,COLLAPSE_AT);
+  const hiddenCount = items.length - COLLAPSE_AT;
+
+  return (
+    <div className="screen" style={{background:"#F5F5F5"}}>
+      <div className="chdr">
+        <button className="cbk" onClick={onBack}>←</button>
+        <div className="caddr">
+          <div className="ctitle">Home ▾</div>
+          <div className="cadr">B/205, ***** Blg, WING-B, Cabin Rd...</div>
+        </div>
+        <span style={{fontSize:22,cursor:"pointer",color:"#9CA3AF"}}>♡</span>
+      </div>
+
+      <div className="csave">
+        🎉 Yay! You saved <strong style={{margin:"0 3px"}}>₹{savings}</strong> on this order ⌄
+      </div>
+
+      {/* COUPONS */}
+      <div className="cblk">
+        <div className="cpbanner">
+          <span className="cpnew">NEW</span>
+          <span className="cptxt">Apply coupons + payment offers &amp; save more</span>
+        </div>
+        <div className="cblk-ttl">Coupons &amp; offers</div>
+        <div className="cprow">
+          <div className="cpicon">🏷️</div>
+          <div style={{flex:1}}>
+            <div className="cptitle">Save ₹50 with Z-DEALPERK50</div>
+            <div className="cpsub">Shop for ₹{Math.max(0,690-subtotal)} more to apply</div>
+          </div>
+          <button className="cplocked">Locked</button>
+        </div>
+        <div className="cpview">View all coupons ›</div>
+        <div style={{height:1,background:"#F3F4F6",margin:"10px 0"}}/>
+        <div className="cpay-row">
+          <div className="cpay-icon">💳</div>
+          <span style={{flex:1,fontSize:13,color:"var(--text)"}}>View payment offers</span>
+          <span style={{color:"#9CA3AF"}}>›</span>
+        </div>
+      </div>
+
+      {/* PREV ORDER NUDGE */}
+      <div className="pnudge">
+        <div className="pnhdr">
+          <div>
+            <div className="pntitle">🔁 Add from previous orders?</div>
+            <div className="pnsub">Don't forget your regulars — quick reorder</div>
+          </div>
+          <button className="pntoggle" onClick={()=>setShowPrev(p=>!p)}>
+            {showPrev?"Hide":"Show"}
+          </button>
+        </div>
+        {showPrev && (
+          <div className="pnlist">
+            {PREV_ORDERS.map(o=>(
+              <div key={o.id} className="pnocard">
+                <div className="pnodate">🗓 {o.date}</div>
+                <div className="pnolabel">{o.items.map(i=>`${i.emoji} ${i.nm}`).join(", ")}</div>
+                <div className="pnototal">Total {o.total}</div>
+                <button className={`pnobtn${reordered.includes(o.id)?" done":""}`}
+                  onClick={()=>reorder(o)}>
+                  {reordered.includes(o.id)?"✓ Added":"+ Reorder"}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* CART ITEMS — long list handled */}
+      <div className="cblk">
+        <div className="citem-hdr">
+          <div className="citem-hdr-left">
+            <span style={{fontSize:16}}>🕐</span>
+            <span style={{fontSize:14,fontWeight:800}}>Delivering in 15 mins</span>
+            <span className="citem-count">{items.length} items</span>
+          </div>
+          {items.length > COLLAPSE_AT && (
+            <button className="citem-toggle" onClick={()=>setShowAll(p=>!p)}>
+              {showAll ? "Show less ↑" : `+${hiddenCount} more ↓`}
+            </button>
+          )}
+        </div>
+
+        {visibleItems.map(item=>(
+          <div key={item.id} className="citem">
+            <div className="citem-img">{item.emoji}</div>
+            <div style={{flex:1}}>
+              <div className="citem-nm">{item.nm}</div>
+              <div className="citem-wt">{item.weight}</div>
+              <div className="citem-qrow">
+                <button className="cqbtn" onClick={()=>upd(item.id,-1)}>–</button>
+                <span className="cqnum">{item.qty}</span>
+                <button className="cqbtn" onClick={()=>upd(item.id,1)}>+</button>
+              </div>
+            </div>
+            <div className="citem-rt">
+              <div className="citem-old">₹{item.oldPrice}</div>
+              <div className="citem-price">₹{item.price*item.qty}</div>
+              <button className="cremove" onClick={()=>rem(item.id)}>Remove</button>
+            </div>
+          </div>
+        ))}
+
+        {/* "show more" hint when collapsed */}
+        {!showAll && items.length > COLLAPSE_AT && (
+          <div style={{textAlign:"center",padding:"10px 0 4px",cursor:"pointer",
+            fontSize:13,color:"var(--purple)",fontWeight:700}} onClick={()=>setShowAll(true)}>
+            View all {items.length} items ↓
+          </div>
+        )}
+
+        <div className="wlist-row">
+          <div className="wlist-icon">❤️</div>
+          <span style={{flex:1,fontSize:13,color:"#555"}}>Add items from your wishlist</span>
+          <button className="wlist-add">+ Add</button>
+        </div>
+      </div>
+
+      {/* PROGRESS */}
+      <div className="progblk">
+        <div style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>
+          Shop ₹{Math.max(0,400-subtotal)} more, Unlock ₹150 OFF
+        </div>
+        <div className="prog-track">
+          <div className="prog-fill" style={{width:`${pct}%`}}/>
+        </div>
+        <div className="mrow">
+          {["Free Del","₹50 OFF","₹100 OFF","₹150 OFF"].map((m,i)=>(
+            <div key={i} className={`ms${pct>=(i+1)*25?" hit":""}`}>
+              {pct>=(i+1)*25?"✓":"🏷"}<br/>{m}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* BILL */}
+      <div className="cblk">
+        <div className="cblk-ttl">Bill Details</div>
+        <div className="brow"><span className="blbl">Item total</span><span className="bval">₹{subtotal}</span></div>
+        <div className="brow"><span className="blbl">Savings</span>
+          <span className="bval" style={{color:"var(--green)"}}>–₹{savings}</span></div>
+        <div className="brow"><span className="blbl">Delivery fee</span>
+          <span className="bval" style={{color:del===0?"var(--green)":""}}>{del===0?"FREE":`₹${del}`}</span></div>
+        <div className="brow"><span className="blbl">Handling fee</span>
+          <span className="bval" style={{color:"var(--green)"}}>FREE</span></div>
+        <div className="bdiv"/>
+        <div className="brow">
+          <span style={{fontSize:15,fontWeight:800,color:"var(--text)"}}>To Pay</span>
+          <span style={{fontSize:16,fontWeight:900,color:"var(--text)"}}>₹{total}</span>
+        </div>
+      </div>
+
+      <div style={{height:100}}/>
+      <div className="paybar">
+        <div className="payleft">
+          <small>To Pay</small>
+          <div className="payleft-amt">₹{total}</div>
+        </div>
+        <button className="paybtn" onClick={()=>onPay(total,items)}>Click to Pay ₹{total}</button>
+      </div>
+    </div>
+  );
+}
+
+/* ── SUCCESS ─────────────────────────────────────────────────────────────── */
+function SuccessPage({total, items, onHome}){
+  const [push, setPush] = useState(null);
+  useEffect(()=>{ const t=setTimeout(()=>setPush(SMART_NOTIFS[0]),3000); return()=>clearTimeout(t); },[]);
+  return (
+    <div className="screen">
+      {push && <PushToast notif={push} onDismiss={()=>setPush(null)}/>}
+      <div className="sucscr">
+        <div className="suchero">
+          <div className="sucanim">🎉</div>
+          <div className="suctitle">Order Placed!</div>
+          <div className="sucsub">Arriving in <strong>15 minutes</strong> ⚡<br/>Your groceries are on the way.</div>
+        </div>
+        <div className="succard">
+          <div className="succard-ttl">Order Summary</div>
+          {items.slice(0,5).map((item,i)=>(
+            <div key={i} className="sucrow">
+              <span>{item.emoji} {item.nm} ×{item.qty}</span>
+              <span style={{fontWeight:700}}>₹{item.price*item.qty}</span>
+            </div>
+          ))}
+          {items.length>5 && (
+            <div style={{fontSize:12,color:"var(--muted)",padding:"6px 0"}}>+{items.length-5} more items</div>
+          )}
+          <div className="suctotal"><span>Total Paid</span><span>₹{total}</span></div>
+        </div>
+        <div className="remcard">
+          <div className="remcard-ttl">🔔 Smart Reorder Reminders</div>
+          <div style={{fontSize:12,color:"#6B7280",marginBottom:10}}>
+            We'll notify you when it's time to restock:
+          </div>
+          {SMART_NOTIFS.map(n=>(
+            <div key={n.id} className="remitem">
+              <div className="remdot"/>
+              <span>{n.emoji} <strong>{n.item}</strong></span>
+            </div>
+          ))}
+          <div style={{background:"#FEF3C7",borderRadius:8,padding:"8px 12px",marginTop:12,fontSize:12,color:"#92400E"}}>
+            💡 Push notification simulated 3 sec after order (see top of screen)
+          </div>
+        </div>
+        <button className="homebtn" onClick={onHome}>Back to Home</button>
+      </div>
+    </div>
+  );
+}
+
+/* ── APP ─────────────────────────────────────────────────────────────────── */
+function App(){
+  const [page, setPage] = useState("home");
+  const [cartCount, setCartCount] = useState(0);
+  const [orderData, setOrderData] = useState({total:0,items:[]});
+  return (
+    <div style={{position:"relative",width:"100%",height:"100%"}}>
+      {page==="home" && (
+        <>
+          <HomePage
+            cartCount={cartCount}
+            onGoCart={()=>setPage("cart")}
+            onBasketAdd={()=>setCartCount(p=>p+1)}
+          />
+          <nav className="bnav">
+            <div className="bi on">
+              <div className="bi-iw"><div className="biz">z</div></div>
+              <span className="bi-lbl" style={{color:"#E91E8C"}}>Home</span>
+            </div>
+            <div className="bi">
+              <div className="bi-iw"><span style={{fontSize:20}}>⊞</span></div>
+              <span className="bi-lbl">Categories</span>
+            </div>
+            <div className="bi">
+              <div className="bi-iw"><span style={{fontSize:20}}>📈</span></div>
+              <span className="bi-lbl">Trending</span>
+            </div>
+            <div className="bi">
+              <div className="bi-iw" style={{position:"relative"}}>
+                <span style={{fontSize:20}}>🖨</span>
+                <span className="bi-new">NEW</span>
+              </div>
+              <span className="bi-lbl">Print Store</span>
+            </div>
+            <div className="bi">
+              <div className="bi-iw"><div className="bif">Farm<br/>ley</div></div>
+              <span className="bi-lbl">Farmley</span>
+            </div>
+          </nav>
+        </>
+      )}
+      {page==="cart" && (
+        <CartPage onBack={()=>setPage("home")}
+          onPay={(t,items)=>{setOrderData({total:t,items});setPage("success");}}/>
+      )}
+      {page==="success" && (
+        <SuccessPage total={orderData.total} items={orderData.items}
+          onHome={()=>{setPage("home");setCartCount(0);}}/>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

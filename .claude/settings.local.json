@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(start \"d:\\\\AI Pojects\\\\Zepto - AOV\\\\index.html\")",
+      "Bash(New-Item -ItemType Directory -Force \"d:\\\\AI Pojects\\\\Zepto - AOV\\\\output\")",
+      "PowerShell(New-Item -ItemType Directory -Force \"d:\\\\AI Pojects\\\\Zepto - AOV\\\\output\")",
+      "Bash(Start-Process \"d:\\\\AI Pojects\\\\Zepto - AOV\\\\output\\\\index.html\")",
+      "PowerShell(Start-Process \"d:\\\\AI Pojects\\\\Zepto - AOV\\\\output\\\\index.html\")"
+    ]
+  }
+}
